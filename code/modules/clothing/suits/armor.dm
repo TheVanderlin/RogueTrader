@@ -4,10 +4,10 @@
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO
 	item_flags = ITEM_FLAG_THICKMATERIAL | ITEM_FLAG_AIRTIGHT
 	flags_inv = CLOTHING_BULKY
-	cold_protection = UPPER_TORSO|LOWER_TORSO|LEGS|ARMS|HANDS
-	heat_protection = UPPER_TORSO|LOWER_TORSO|LEGS|ARMS|HANDS
-	min_cold_protection_temperature = ARMOR_MIN_COLD_PROTECTION_TEMPERATURE
-	max_heat_protection_temperature = ARMOR_MAX_HEAT_PROTECTION_TEMPERATURE
+	cold_protection = UPPER_TORSO|LOWER_TORSO
+	heat_protection = UPPER_TORSO|LOWER_TORSO
+	min_cold_protection_temperature = 5.0 // default is 2
+	max_heat_protection_temperature = 300 // default is 600
 	siemens_coefficient = 0.6
 	equip_delay = 2 SECONDS
 	slowdown_general = 0.09
