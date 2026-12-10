@@ -10,6 +10,7 @@
 	habitability_weight = HABITABILITY_LOCKED
 	surface_color = "#3e3960"
 	water_color = "#2b2840"
+	megafauna_types = list(/mob/living/simple_animal/hostile/daemon/large, /mob/living/simple_animal/hostile/retaliate/beast/shantak/lava)
 	fauna_types = list(
 		/mob/living/simple_animal/hostile/meat/horrorminer,
 		/mob/living/simple_animal/hostile/meat/abomination,

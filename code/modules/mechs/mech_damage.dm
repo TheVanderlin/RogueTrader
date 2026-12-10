@@ -185,7 +185,7 @@
 /mob/living/exosuit/rad_act(severity)
 	return FALSE // Pilots already query rads, modify this for radiation alerts and such
 
-/mob/living/exosuit/get_rads()
+/mob/living/exosuit/get_rads(exposure = FALSE)
 	. = ..()
 	if(!hatch_closed || (body.pilot_coverage < 100)) //Open, environment is the source
 		return .

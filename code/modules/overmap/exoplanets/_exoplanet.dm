@@ -299,48 +299,53 @@ GLOBAL_VAR(planet_repopulation_disabled)
 	if (istype(E))
 		do_spawn(E)
 
-//Tries to generate num landmarks, but avoids repeats.
+// Places shuttle navpoints without clearing ruins or built structures.
 /obj/overmap/visitable/sector/exoplanet/proc/generate_landing(num = 1, override_density = TRUE)
-	var/places = list()
-	var/attempts = 30*num
-	var/new_type = landmark_type
+	var/edge = TRANSITIONEDGE + LANDING_ZONE_RADIUS
+	if (!length(map_z) || maxx - edge < edge || maxy - edge < edge)
+		return
+	var/landing_z = map_z[length(map_z)]
 
-	while(num)
-		attempts--
-		var/turf/T = locate(rand(TRANSITIONEDGE + LANDING_ZONE_RADIUS, maxx - TRANSITIONEDGE - LANDING_ZONE_RADIUS),
-							rand(TRANSITIONEDGE + LANDING_ZONE_RADIUS, maxy - TRANSITIONEDGE - LANDING_ZONE_RADIUS),
-							map_z[length(map_z)])
-		if (!T || (T in places)) // Avoid duplicate landmarks
-			continue
-		if (T.density && !override_density) // Allow override for dense turfs
+	for (var/attempts = 30 * num; attempts > 0 && num > 0; attempts--)
+		var/landing_x = rand(edge, maxx - edge)
+		var/landing_y = rand(edge, maxy - edge)
+		var/turf/center = locate(landing_x, landing_y, landing_z)
+		if (!center)
 			continue
 
-		var/list/block_to_check = block(locate(T.x - LANDING_ZONE_RADIUS, T.y - LANDING_ZONE_RADIUS, T.z),
-										locate(T.x + LANDING_ZONE_RADIUS, T.y + LANDING_ZONE_RADIUS, T.z))
-
-		// Check for existing ships or landmarks in the landing zone
+		var/area/exoplanet/landing_area = get_area(center)
+		if (!istype(landing_area))
+			continue
+		var/list/footprint = block(locate(center.x - LANDING_ZONE_RADIUS, center.y - LANDING_ZONE_RADIUS, landing_z),
+			locate(center.x + LANDING_ZONE_RADIUS, center.y + LANDING_ZONE_RADIUS, landing_z))
+		var/allow_rock_clearing = override_density && attempts <= 10 * num
+		var/list/rocks_to_clear = list()
 		var/valid = TRUE
-		for (var/turf/check in block_to_check)
-			for (var/obj/landmark/landed_ship in check.contents)
-				if (istype(landed_ship, /obj/shuttle_landmark)) // If a ship or landmark is found
+		for (var/turf/check in footprint)
+			if (get_area(check) != landing_area || (check.turf_flags & TURF_FLAG_NORUINS) || (locate(/obj/shuttle_landmark) in check))
+				valid = FALSE
+				break
+			for (var/obj/obstacle in check)
+				if (obstacle.density)
 					valid = FALSE
 					break
 			if (!valid)
 				break
-
-		if (!valid || attempts >= 10 && check_collision(T.loc, block_to_check)) // Skip invalid spots
+			if (check.density)
+				var/turf/base_type = get_base_turf_by_area(check)
+				if (!allow_rock_clearing || !istype(check, /turf/simulated/mineral) || !base_type || initial(base_type.density))
+					valid = FALSE
+					break
+				rocks_to_clear += check
+		if (!valid)
 			continue
 
-		// Optionally clear objects if density override is enabled
-		if (override_density)
-			for (var/turf/check in block_to_check)
-				for (var/obj/obstacle in check.contents)
-					if (obstacle.density) // Remove dense objects
-						qdel(obstacle)
+		for (var/turf/rock in rocks_to_clear)
+			rock.ChangeTurf(get_base_turf_by_area(rock))
 
+		center = locate(landing_x, landing_y, landing_z)
+		new landmark_type(center)
 		num--
-		places += T
-		new new_type(T)
 
 
 /obj/overmap/visitable/sector/exoplanet/get_scan_data(mob/user)

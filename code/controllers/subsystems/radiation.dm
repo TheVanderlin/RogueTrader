@@ -11,9 +11,11 @@ SUBSYSTEM_DEF(radiation)
 	var/list/current_sources   = list()
 	var/list/current_res_cache = list()
 	var/list/listeners         = list()
+	var/exposure_cycle = 0
 
 /datum/controller/subsystem/radiation/fire(resumed = FALSE)
 	if (!resumed)
+		exposure_cycle++
 		current_sources = sources.Copy()
 		current_res_cache = resistance_cache.Copy()
 		listeners = GLOB.alive_mobs.Copy()
@@ -51,7 +53,7 @@ SUBSYSTEM_DEF(radiation)
 			var/atom/location = A.loc
 			var/rads = 0
 			if(istype(location))
-				rads = location.get_rads()
+				rads = location.get_rads(exposure = TRUE)
 			if(rads)
 				A.rad_act(rads)
 		if (MC_TICK_CHECK)
@@ -65,13 +67,15 @@ SUBSYSTEM_DEF(radiation)
 
 
 // Ray trace from all active radiation sources to T and return the strongest effect.
-/datum/controller/subsystem/radiation/proc/get_rads_at_turf(turf/T)
+/datum/controller/subsystem/radiation/proc/get_rads_at_turf(turf/T, exposure = FALSE)
 	. = 0
 	if(!istype(T))
 		return
 
 	for(var/value in sources)
 		var/datum/radiation_source/source = value
+		if(exposure && exposure_cycle % source.exposure_period)
+			continue
 		if(source.rad_power < .)
 			continue // Already being affected by a stronger source
 		if(source.source_turf.z != T.z)
@@ -99,7 +103,7 @@ SUBSYSTEM_DEF(radiation)
 				working = round((working / (origin.cached_rad_resistance * config.radiation_resistance_multiplier)), 0.1)
 			if((working <= .) || (working <= RADIATION_THRESHOLD_CUTOFF))
 				break // Already affected by a stronger source (or its zero...)
-		. = max((working / (dist ** 2)), .) //Butchered version of the inverse square law. Works for this purpose
+		. = max((working / (max(1, dist) ** 2)), .) //Butchered version of the inverse square law. Works for this purpose
 		if(. <= RADIATION_THRESHOLD_CUTOFF)
 			. = 0
 
