@@ -1,12 +1,12 @@
 /datum/exoplanet_theme/radiation_bombing
 	name = "Radiation Bombardment"
-	ruin_tags_blacklist = RUIN_HUMAN
 
 /datum/exoplanet_theme/radiation_bombing/get_sensor_data()
 	return "Hotspots of radiation detected."
 
 /datum/exoplanet_theme/radiation_bombing/after_map_generation(obj/overmap/visitable/sector/exoplanet/E)
-	var/radiation_power = Frand(10, 14.5)
+	// At the center of a hotspot, an unprotected human takes roughly an hour of continuous exposure to reach lethal damage.
+	var/radiation_power = 5
 	var/num_craters = round(min(0.04, rand()) * 0.02 * E.maxx * E.maxy)
 	for (var/i = 1 to num_craters)
 		var/turf/simulated/T = pick_area_turf(E.planetary_area, list(
@@ -14,12 +14,17 @@
 		))
 		if (!T) // ran out of space somehow
 			return
+		if (T.turf_flags & TURF_FLAG_NORUINS)
+			continue
 		new/obj/structure/rubble/war(T)
 		var/datum/radiation_source/S = new(T, radiation_power, FALSE)
 		S.range = 4
+		S.exposure_period = 15
 		SSradiation.add_source(S)
 		T.set_light(2, 0.4, l_color = PIPE_COLOR_GREEN)
 		for (var/turf/simulated/floor/exoplanet/crater in circlerangeturfs(T, 3))
+			if (crater.turf_flags & TURF_FLAG_NORUINS)
+				continue
 			if (prob(10))
 				new/obj/item/remains/xeno/charred(crater)
 			crater.melt()

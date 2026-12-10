@@ -7,6 +7,7 @@
 	var/respect_maint = FALSE	// True for not affecting RAD_SHIELDED areas.
 	var/flat = FALSE			// True for power falloff with distance.
 	var/range					// Cached maximum range, used for quick checks against mobs.
+	var/exposure_period = 1 // Apply exposure once per this many radiation subsystem fires.
 
 /datum/radiation_source/New(source_turf, rad_power, decay = TRUE)
 	src.source_turf = source_turf
@@ -54,13 +55,13 @@
  *
  * Returns integer.
  */
-/atom/proc/get_rads()
+/atom/proc/get_rads(exposure = FALSE)
 	if(loc)
-		return loc.get_rads()
+		return loc.get_rads(exposure)
 	return 0
 
-/turf/get_rads()
-	return SSradiation.get_rads_at_turf(src)
+/turf/get_rads(exposure = FALSE)
+	return SSradiation.get_rads_at_turf(src, exposure)
 
 /**
  * Called when radiation affects the atom.

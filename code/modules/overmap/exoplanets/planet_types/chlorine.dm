@@ -22,8 +22,8 @@
 /obj/overmap/visitable/sector/exoplanet/chlorine/generate_atmosphere()
 	..()
 	var/chlor_moles = (rand(1, 6) / 10) * (atmosphere.total_moles)
-	atmosphere = atmosphere.remove(chlor_moles )
-	atmosphere.adjust_gas(GAS_CHLORINE, chlor_moles )
+	atmosphere.remove(chlor_moles)
+	atmosphere.adjust_gas(GAS_CHLORINE, chlor_moles)
 	var/datum/species/H = all_species[SPECIES_HUMAN]
 	var/generator/new_temp = generator("num", T0C, H.heat_level_1 - 10, UNIFORM_RAND)
 	atmosphere.temperature = new_temp.Rand()
