@@ -628,6 +628,32 @@ function handleToggleClick($sub, $toggle) {
 	}
 }
 
+function saveBlob(blob, fileName) {
+	if (window.navigator.msSaveBlob) {
+		window.navigator.msSaveBlob(blob, fileName);
+		return;
+	}
+	return window.showSaveFilePicker({
+		types: [{
+			description: 'HTML',
+			accept: {'text/html': ['.html']},
+		}],
+		suggestedName: fileName
+	})
+	.then(function(fileHandle) {
+		return fileHandle.createWritable();
+	})
+	.then(function(writable) {
+		return writable.write(blob)
+			.then(function() {
+				return writable;
+			});
+	})
+	.then(function(writable) {
+		return writable.close();
+	});
+}
+
 /*****************************************
 *
 * DOM READY
@@ -999,7 +1025,7 @@ $(function() {
 				fname += ' ' + (hours < 10 ? '0' : '') + hours + (mins < 10 ? '0' : '') + mins + (secs < 10 ? '0' : '') + secs;
 				fname += '.html';
 
-				window.navigator.msSaveBlob(blob, fname);
+				saveBlob(blob, fname);
 			}
 		});
 	});
