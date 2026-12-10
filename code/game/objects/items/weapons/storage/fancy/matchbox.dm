@@ -44,7 +44,7 @@
 
 /obj/item/storage/fancy/matches/matchbox/UpdateTypeCounts()
 	. = ..()
-	switch(key_type_count)
+	switch(total_keys)
 		if(0)
 			sprite_key_type_count = 0
 		if(1 to 3)

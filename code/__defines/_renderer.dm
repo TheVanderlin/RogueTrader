@@ -65,7 +65,8 @@ INITIALIZE_IMMEDIATE(/atom/movable/renderer)
 	if (owner.client?.byond_version < 516)
 		screen_loc = "CENTER"
 	relay = new
-	relay.screen_loc = screen_loc
+	// BYOND 516 anchors render targets at the lower-left edge, including HUD extensions.
+	relay.screen_loc = owner.client?.byond_version >= 516 ? "SCREEN_SOUTHWEST" : screen_loc
 	relay.appearance_flags = PASS_MOUSE | NO_CLIENT_COLOR | KEEP_TOGETHER
 	relay.name = "[render_target] relay"
 	relay.mouse_opacity = mouse_opacity

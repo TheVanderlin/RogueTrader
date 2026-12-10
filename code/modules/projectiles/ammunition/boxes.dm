@@ -524,6 +524,7 @@
 
 /obj/item/ammo_magazine/heavy
 	name = "magazine (10mm AR)"
+	mag_type = MAGAZINE
 	max_ammo = 25
 	icon_state = "5556"
 	caliber = CALIBER_AUTOHEAVY

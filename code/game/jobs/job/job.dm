@@ -193,6 +193,15 @@
 /datum/job/proc/has_alt_title(mob/H, supplied_title, desired_title)
 	return (supplied_title == desired_title) || (H.mind && H.mind.role_alt_title == desired_title)
 
+/datum/job/proc/get_minimum_character_age(species_name)
+	var/datum/species/species = all_species[species_name]
+	return LAZYACCESS(minimum_character_age, species?.get_bodytype())
+
+
+/datum/job/proc/is_character_too_young(datum/preferences/prefs)
+	var/minimum_age = get_minimum_character_age(prefs.species)
+	return minimum_age && (prefs.age < minimum_age)
+
 /datum/job/proc/is_restricted(datum/preferences/prefs, feedback)
 	var/datum/species/S
 
@@ -214,8 +223,9 @@
 		to_chat(feedback, SPAN_CLASS("boldannounce", "Restricted species, [S], for [title]."))
 		return TRUE
 
-	if(LAZYACCESS(minimum_character_age, S.get_bodytype()) && (prefs.age < minimum_character_age[S.get_bodytype()]))
-		to_chat(feedback, SPAN_CLASS("boldannounce", "Not old enough. Minimum character age is [minimum_character_age[S.get_bodytype()]]."))
+	var/minimum_age = get_minimum_character_age(prefs.species)
+	if(minimum_age && (prefs.age < minimum_age))
+		to_chat(feedback, SPAN_CLASS("boldannounce", "Not old enough. Minimum character age is [minimum_age]."))
 		return TRUE
 
 	if(!S.check_background(src, prefs))
